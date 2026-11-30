@@ -1,6 +1,6 @@
 {
-  "name": "共享日曆",
-  "short_name": "日曆",
+  "name": "Open Calendar",
+  "short_name": "Open Calendar",
   "description": "家人一起用的共享日曆，資料留在自己的機器上",
   "start_url": "/",
   "scope": "/",

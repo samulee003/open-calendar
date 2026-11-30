@@ -19,7 +19,7 @@ whoami            → { id, email, name, tz }
 list_calendars    → 你被授權的日曆(id、role、member_count)
 ```
 
-連線設定來自環境變數(或 `~/.shared-calendar-agent.json`):
+連線設定來自環境變數(或 `~/.open-calendar-agent.json`):
 
 | 變數 | 意義 |
 |---|---|
@@ -174,11 +174,10 @@ MCP 的 `tools/list` 另外帶 `outputSchema` 與 `annotations`(readOnly / destr
 ## 指令
 
 ```bash
-export PATH="/d/rea-toolchain/node-v24.18.0-win-x64:$PATH"   # 本機 Node 24
-bash scripts/check.sh          # 七組全跑(366 條斷言)
-NODE=/path/to/node bash scripts/check.sh
-node scripts/selftest.ts       # 單跑一組
-node --experimental-strip-types ...   # 不需要,Node 24 直接跑 .ts
+NODE=/path/to/node bash scripts/check.sh   # 七組全跑（見下方各組斷言數）
+bash scripts/check.sh                      # PATH 上已有 Node 24+ 時直接執行
+node scripts/selftest.ts                   # 單跑一組
+node --experimental-strip-types ...        # 不需要,Node 24 直接跑 .ts
 ```
 
 `npm test` / `npm start` 只有 PATH 上的 `node` 是 24+ 才會通。
@@ -198,8 +197,8 @@ powershell -NoProfile -Command "Start-Process wscript.exe -ArgumentList 'start-s
 ```
 
 - SQLite 用 WAL,強殺後下次開啟會自動 recovery,不會把資料庫弄壞。
-- **重啟 HTTP 伺服器 ≠ agent 的工具更新了**。MCP adapter 是另一個行程,要讓 host 重新 spawn
-  它(Qoder 是 connector 的 retry / 重啟),新工具與新 schema 才會出現在 agent 面前。
+- **重啟 HTTP 伺服器 ≠ agent 的工具更新了**。MCP adapter 是另一個行程,要讓 MCP host 重新 spawn
+  它(例如重新連線或重啟 MCP server),新工具與新 schema 才會出現在 agent 面前。
 - 重啟後先做唯讀驗證(`whoami`、`list_calendars`、`list_events`)再碰正式資料。
   要驗 `stale_event` 就故意送一個舊的 `expected_updated_at`:它在寫入前就被擋掉,不會動到資料。
 
@@ -252,8 +251,8 @@ public/app.js  ──►  src/server.ts  ──►  src/api.ts(路由=唯一驗�
   (`params must NOT have additional properties`),跟伺服器無關。要證明參數真的可用,
   自己 spawn 一個 `node src/mcp.ts` 走 stdio 驗,不要把 host 的錯誤當成程式 bug。
 - **`~` 在 Git Bash 不等於使用者家目錄**:`src/client.ts` 是用 `os.homedir()` 找
-  `.shared-calendar-agent.json`,而 Git Bash 的 `~` 可能被設到別處(見過 `HOME=/h/`)。
-  `ls ~/.shared-calendar-agent.json` 找不到不代表檔案不存在 —— 用 `%USERPROFILE%` 或
+  `.open-calendar-agent.json`(並相容舊版 `.shared-calendar-agent.json`),而 Git Bash 的 `~` 可能被設到別處(見過 `HOME=/h/`)。
+  `ls ~/.open-calendar-agent.json` 找不到不代表檔案不存在 —— 用 `%USERPROFILE%` 或
   `node -e "console.log(require('node:os').homedir())"` 確認。
 
 ## 驗證清單(提交前)

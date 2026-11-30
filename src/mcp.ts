@@ -8,7 +8,7 @@
 import { Client, loadConfig, ApiError } from './client.ts';
 import * as T from './agent-tools.ts';
 
-const SERVER_INFO = { name: 'shared-calendar', version: '0.1.0' };
+const SERVER_INFO = { name: 'open-calendar', version: '0.1.0' };
 const PROTOCOL_VERSION = '2025-06-18';
 
 const s = (description: string, extra: Record<string, any> = {}) => ({ type: 'string', description, ...extra });
@@ -587,7 +587,7 @@ const CLIENT = buildClient();
 function instructions(): string {
   const cal = CLIENT.calendar ? ` Default calendar: ${CLIENT.calendar}.` : ' No default calendar configured — pass calendar_id.';
   return [
-    'Local shared calendar.',
+    'Open Calendar — local shared calendar.',
     cal,
     'Call whoami first, then list_calendars if you need to pick another.',
     'Times are wall-clock in the account timezone unless tz is passed; feed epoch values from list_events back into other tools.',

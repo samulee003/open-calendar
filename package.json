@@ -1,14 +1,14 @@
 {
-  "name": "shared-calendar",
+  "name": "open-calendar",
   "version": "0.1.0",
-  "description": "Self-hosted shared calendar with events, recurrence, labels, comments and reactions. Zero runtime dependencies.",
+  "description": "Self-hosted shared calendar with events, recurrence, labels, comments, memos, virtual members, ICS subscriptions, and MCP/CLI agent tools. Zero runtime dependencies.",
   "type": "module",
   "engines": { "node": ">=24.0.0" },
   "scripts": {
     "start": "node src/server.ts",
     "selftest": "node scripts/selftest.ts",
     "test": "node scripts/test-nlp.ts && node scripts/test-holidays.ts && node scripts/test-rrule.ts && node scripts/test-import.ts && node scripts/test-e2e-import.ts && node scripts/test-agent.ts && node scripts/selftest.ts",
-    "import": "node scripts/import-timetree.ts"
+    "import": "node scripts/import-csv.ts"
   },
   "license": "AGPL-3.0-only"
 }

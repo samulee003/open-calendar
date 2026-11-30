@@ -44,13 +44,13 @@ fatal('signup ok', a.status === 200 && !!a.cookie, JSON.stringify(a.data));
 const ca = a.cookie!;
 const calId = (await req('GET', '/api/calendars', undefined, ca)).data[0].id;
 
-const tok = await req('POST', '/api/agent-tokens', { name: 'qoder-agent' }, ca);
+const tok = await req('POST', '/api/agent-tokens', { name: 'open-calendar-agent' }, ca);
 fatal('agent token created', tok.status === 200 && tok.data.token?.startsWith('cal_'), JSON.stringify(tok.data));
 const token = tok.data.token as string;
 
 const list = await req('GET', '/api/agent-tokens', undefined, ca);
 ok('token list is masked', list.data.length === 1 && !JSON.stringify(list.data).includes(token.slice(10)));
-ok('token list carries name', list.data[0].name === 'qoder-agent');
+ok('token list carries name', list.data[0].name === 'open-calendar-agent');
 
 const noAuth = await req('GET', '/api/me');
 ok('no auth is 401', noAuth.status === 401);
@@ -345,7 +345,7 @@ const tok2 = await req('POST', '/api/agent-tokens', { name: 'second' }, ca);
 const token2 = tok2.data.token as string;
 
 // ---- CLI subprocess ----
-// HOME/USERPROFILE point at the temp dir so a real ~/.shared-calendar-agent.json
+// HOME/USERPROFILE point at the temp dir so a real ~/.open-calendar-agent.json
 // on this machine can never leak into the test.
 const childEnv = { ...process.env, HOME: dir, USERPROFILE: dir, CAL_BASE: base, CAL_TOKEN: token2 };
 delete childEnv.CAL_CALENDAR; delete childEnv.CAL_TZ;
@@ -436,7 +436,7 @@ function rpc(method: string, params?: any): Promise<any> {
 function notify(method: string) { mcp.stdin.write(JSON.stringify({ jsonrpc: '2.0', method }) + '\n'); }
 
 const init = await rpc('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'test', version: '0' } });
-ok('mcp initialize', init.result?.serverInfo?.name === 'shared-calendar' && init.result?.capabilities?.tools !== undefined, JSON.stringify(init).slice(0, 200));
+ok('mcp initialize', init.result?.serverInfo?.name === 'open-calendar' && init.result?.capabilities?.tools !== undefined, JSON.stringify(init).slice(0, 200));
 ok('mcp initialize explains the tool surface in instructions',
   typeof init.result?.instructions === 'string' && init.result.instructions.includes('list_trash'));
 ok('mcp echoes the client protocol version', init.result?.protocolVersion === '2024-11-05');

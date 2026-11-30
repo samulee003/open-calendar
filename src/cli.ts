@@ -1,12 +1,12 @@
 // Agent-friendly CLI over the calendar REST API.
 //   node src/cli.ts <command> [args] [--flags]     (--json for machine output)
-// Config lives in ~/.shared-calendar-agent.json (written by `login` / `use`),
+// Config lives in ~/.open-calendar-agent.json (written by `login` / `use`),
 // overridable per-invocation with --base/--token or CAL_BASE/CAL_TOKEN env vars.
 import { readFileSync } from 'node:fs';
 import { Client, loadConfig, saveConfig, ApiError, type ClientConfig } from './client.ts';
 import * as T from './agent-tools.ts';
 
-const USAGE = `shared-calendar agent CLI
+const USAGE = `open-calendar agent CLI
 
 用法: node src/cli.ts <command> [args] [--flags]
 

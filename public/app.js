@@ -106,7 +106,7 @@ $('#auth-form').addEventListener('submit', async (e) => {
     await api('/api/' + authMode, { method: 'POST', body });
     await boot();
   } catch (err) {
-    const map = { bad_email: 'Email 格式不对', name_required: '请填写姓名', password_too_short: '密码至少 8 码', email_taken: '这个 Email 已注册过', bad_credentials: 'Email 或密码不对' };
+    const map = { bad_email: 'Email 格式不對', name_required: '請填寫姓名', password_too_short: '密碼至少 8 碼', email_taken: '這個 Email 已註冊過', bad_credentials: 'Email 或密碼不對' };
     showAuth(map[err.message] ?? err.message);
   }
 });
@@ -258,7 +258,7 @@ async function openDay(key, date) {
   $('#panel-title').textContent = `${date.getMonth() + 1} 月 ${date.getDate()} 日（${WEEKDAYS[(date.getDay() + 6) % 7]}）`;
   const body = $('#panel-body'); body.textContent = '';
   const items = (state.byDay.get(key) ?? []).slice().sort((a, b) => (a.all_day ? -1 : a.start_at) - (b.all_day ? -1 : b.start_at));
-  if (!items.length) body.append(el('p', { class: 'empty', text: '这一天还没有行程' }));
+  if (!items.length) body.append(el('p', { class: 'empty', text: '這一天還沒有行程' }));
   for (const r of items) body.append(eventCard(r));
   body.append(el('button', { class: 'primary', onclick: () => openAdd(key), text: '新增到此日' }));
   $('#panel').classList.add('open');
@@ -349,7 +349,7 @@ $('#add-form').addEventListener('submit', async (e) => {
 async function openDetail(r) {
   const d = await api(`/api/events/${r.id}`);
   const body = $('#panel-body'); body.textContent = '';
-  body.append(el('button', { onclick: () => openDay(state.sel.key, state.sel.date), text: '‹ 返回这一天' }));
+  body.append(el('button', { onclick: () => openDay(state.sel.key, state.sel.date), text: '‹ 返回這一天' }));
   body.append(el('div', { class: 'item' },
     el('b', { text: r.title }),
     el('div', { class: 'when', text: timeText(r) }),
@@ -369,7 +369,7 @@ async function openDetail(r) {
   body.append(reacts);
 
   const cmts = el('div', { class: 'cmts' });
-  if (!d.comments.length) cmts.append(el('p', { class: 'empty', text: '还没有留言' }));
+  if (!d.comments.length) cmts.append(el('p', { class: 'empty', text: '還沒有留言' }));
   for (const c of d.comments) {
     const row = el('div', { class: 'cmt' }, el('span', { text: c.name }), '：', c.body);
     if (String(c.user_id) === String(state.me.id)) row.append(el('button', {
@@ -378,20 +378,20 @@ async function openDetail(r) {
     }));
     cmts.append(row);
   }
-  const input = el('textarea', { rows: '2', placeholder: '留言给一起看这个日历的人' });
+  const input = el('textarea', { rows: '2', placeholder: '留言給一起看這個日曆的人' });
   cmts.append(input, el('button', {
-    class: 'primary', style: 'margin-top:6px', text: '发送',
+    class: 'primary', style: 'margin-top:6px', text: '發送',
     onclick: async () => { const v = input.value.trim(); if (!v) return; await api(`/api/events/${r.id}/comments`, { method: 'POST', body: { body: v } }); openDetail(r); },
   }));
   body.append(cmts);
 
   const ops = el('div', { class: 'actions' });
-  ops.append(el('button', { text: '编辑（整个系列）', onclick: () => { editPrefill(r); } }));
+  ops.append(el('button', { text: '編輯（整個系列）', onclick: () => { editPrefill(r); } }));
   if (r.recurring) {
-    ops.append(el('button', { class: 'danger', text: '删掉这一次', onclick: () => del(r, 'occurrence') }));
-    ops.append(el('button', { class: 'danger', text: '删掉这次以后', onclick: () => del(r, 'future') }));
+    ops.append(el('button', { class: 'danger', text: '刪掉這一次', onclick: () => del(r, 'occurrence') }));
+    ops.append(el('button', { class: 'danger', text: '刪掉這次以後', onclick: () => del(r, 'future') }));
   }
-  ops.append(el('button', { class: 'danger', text: r.recurring ? '删掉整个系列' : '删除', onclick: () => del(r, 'all') }));
+  ops.append(el('button', { class: 'danger', text: r.recurring ? '刪掉整個系列' : '刪除', onclick: () => del(r, 'all') }));
   body.append(ops);
 }
 
@@ -421,8 +421,8 @@ async function editPrefill(r) {
 
 async function del(r, scope) {
   const need = scope !== 'all';
-  if (need && !confirm(scope === 'occurrence' ? '只删掉这一次？' : '从这个日期以后的全系列都会删掉，确定吗？')) return;
-  if (!need && !confirm('确定要删除吗？')) return;
+  if (need && !confirm(scope === 'occurrence' ? '只刪掉這一次？' : '從這個日期以後的全系列都會刪掉，確定嗎？')) return;
+  if (!need && !confirm('確定要刪除嗎？')) return;
   const q = new URLSearchParams({ scope });
   if (need) q.set('occ', String(r.occurrence_start));
   await api(`/api/events/${r.id}?${q}`, { method: 'DELETE' });
@@ -434,7 +434,7 @@ async function del(r, scope) {
 function parseLine(line) {
   const tk = line.trim().split(/\s+/);
   const date = tk.shift();
-  if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(date)) return { error: `日期格式应为 YYYY-MM-DD：「${date}」` };
+  if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(date)) return { error: `日期格式應為 YYYY-MM-DD：「${date}」` };
   let allDay = false;
   if (/^(全天|all-day|all)$/i.test(tk[0] ?? '')) { allDay = true; tk.shift(); }
   let sMin = 19 * 60, eMin = 20 * 60;
@@ -449,9 +449,9 @@ function parseLine(line) {
   const last = tk[tk.length - 1];
   if (last && REPEAT_LABEL[last]) { repeat = REPEAT_LABEL[last]; tk.pop(); }
   const title = tk.join(' ').trim();
-  if (!title) return { error: '这一行没有标题' };
+  if (!title) return { error: '這一行沒有標題' };
   const [y, mo, d] = date.split('-').map(Number);
-  if (mo < 1 || mo > 12 || d < 1 || d > 31) return { error: `日期超出范围：${date}` };
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return { error: `日期超出範圍：${date}` };
   const start_at = allDay ? Date.UTC(y, mo - 1, d) : new Date(y, mo - 1, d, Math.floor(sMin / 60), sMin % 60).getTime();
   const end_at = allDay ? start_at + 86400000 : new Date(y, mo - 1, d, Math.floor(eMin % 1440 / 60), eMin % 60).getTime();
   return { event: { title, all_day: allDay, start_at, end_at, rrule: repeat ? rruleFrom(repeat, date) : null } };
@@ -470,7 +470,7 @@ function batchRows() {
 function batchPreview() {
   const { events, errors } = batchRows();
   const p = $('#batch-preview'); p.textContent = '';
-  p.append(`${events.length} 笔可导入` + (errors.length ? `，${errors.length} 行有问题` : ''));
+  p.append(`${events.length} 筆可匯入` + (errors.length ? `，${errors.length} 行有問題` : ''));
   if (events.length) {
     const preview = new Intl.DateTimeFormat('zh-TW', { timeZone: TZ, month: 'numeric', day: 'numeric', weekday: 'short' });
     p.append(el('div', { class: 'hint', text: events.slice(0, 4).map((e) => `${e.all_day ? '全天 ' : hhmm(e.start_at) + ' '}${e.title}（${preview.format(new Date(e.start_at))}）`).join('　') }));
@@ -485,10 +485,10 @@ $('#batch-preview-btn').addEventListener('click', batchPreview);
 $('#batch-run').addEventListener('click', async () => {
   const { events, errors } = batchPreview();
   if (!events.length) return;
-  if (errors.length && !confirm(`有 ${errors.length} 行会被跳过，其余 ${events.length} 笔继续导入？`)) return;
+  if (errors.length && !confirm(`有 ${errors.length} 行會被跳過，其餘 ${events.length} 筆繼續匯入？`)) return;
   const cal = $('#batch-cal').value || state.activeCal;
   const out = await api(`/api/calendars/${cal}/events/batch`, { method: 'POST', body: { events } });
-  $('#batch-preview').textContent = `已导入 ${out.created} 笔` + (out.failed.length ? `，失败 ${out.failed.length} 笔` : '');
+  $('#batch-preview').textContent = `已匯入 ${out.created} 筆` + (out.failed.length ? `，失敗 ${out.failed.length} 筆` : '');
   await renderMonth();
 });
 
@@ -498,7 +498,7 @@ function fillSelects() {
     const node = $(sel); if (!node) continue;
     node.textContent = '';
     if (sel.includes('label_id')) {
-      node.append(el('option', { value: '', text: '（无标签）' }));
+      node.append(el('option', { value: '', text: '（無標籤）' }));
       for (const l of state.labels) node.append(el('option', { value: String(l.id), text: l.name }));
     } else {
       for (const c of state.calendars) node.append(el('option', { value: c.id, text: c.name }));
@@ -529,13 +529,13 @@ $('#gen-invite').addEventListener('click', async () => {
   try {
     const out = await api(`/api/calendars/${$('#invite-cal').value}/invite`, { method: 'POST', body: {} });
     $('#invite-code').textContent = out.code;
-  } catch (e) { $('#invite-code').textContent = e.message === 'owner_only' ? '只有这个日曆的擁有者能產生邀請碼' : e.message; }
+  }   catch (e) { $('#invite-code').textContent = e.message === 'owner_only' ? '只有這個日曆的擁有者能產生邀請碼' : e.message; }
 });
 $('#join').addEventListener('click', async () => {
   const code = $('#join-code').value.trim().toUpperCase();
   if (!code) return;
   try { const out = await api('/api/join', { method: 'POST', body: { code } }); state.activeCal = out.calendar_id; $('#join-code').value = ''; await loadCalendars(); await renderMonth(); }
-  catch (e) { alert(e.message === 'bad_invite' ? '邀请码不对或已被使用' : e.message); }
+  catch (e) { alert(e.message === 'bad_invite' ? '邀請碼不對或已被使用' : e.message); }
 });
 
 function subStatus(s) {
@@ -553,7 +553,7 @@ async function loadSubs(calId) {
   let rows = [];
   try { rows = await api(`/api/calendars/${calId}/subscriptions`); } catch { rows = []; }
   if (!rows.length) {
-    list.append(el('li', { class: 'hint', text: '还没有订阅链接' }));
+    list.append(el('li', { class: 'hint', text: '還沒有訂閱連結' }));
     return;
   }
   for (const s of rows) {
