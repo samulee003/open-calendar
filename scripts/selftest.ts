@@ -129,6 +129,7 @@ ok('other occurrences keep series title', overridden.filter((r: any) => r.title 
 
 // truncate the series from one occurrence onward
 const dec17 = overridden[1].occurrence_start;
+ok('invalid delete scope is rejected', (await req('DELETE', `/api/events/${rid}?scope=bogus&occ=${dec17}`, undefined, ca)).status === 400);
 await req('DELETE', `/api/events/${rid}?scope=future&occ=${dec17}`, undefined, ca);
 const truncated = (await req('GET', `/api/calendars/${cid}/events?from=${D('2026-12-01')}&to=${D('2027-01-31')}`, undefined, ca))
   .data.filter((r: any) => r.id === rid);
@@ -152,6 +153,16 @@ ok('+8 late-night Thursday series stays on Thursday locally',
 ok('+8 local date keys are the expected Thursdays',
   trows.map((r: any) => new Date(r.start_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' })).join(',')
     === '2026-12-03,2026-12-10,2026-12-17,2026-12-24,2026-12-31');
+
+const earlyDaily = await req('POST', `/api/calendars/${tcal}/events`, {
+  title: '凌晨打卡', start_at: Date.UTC(2026, 11, 1, 17, 0), end_at: Date.UTC(2026, 11, 1, 17, 30),
+  rrule: 'RRULE:FREQ=DAILY;COUNT=4',
+}, ct);
+await req('DELETE', `/api/events/${earlyDaily.data.id}?scope=future&occ=${Date.UTC(2026, 11, 3, 17, 0)}`, undefined, ct);
+const earlyLeft = (await req('GET', `/api/calendars/${tcal}/events?from=${D('2026-12-01')}&to=${D('2026-12-10')}`, undefined, ct))
+  .data.filter((r: any) => r.id === earlyDaily.data.id);
+ok('scope=future in +8 cuts precisely at the target occurrence',
+  earlyLeft.length === 2, `got ${earlyLeft.length}`);
 
 // ---- comments & reactions ----
 const cm = await req('POST', `/api/events/${one.data.id}/comments`, { body: '記得帶譜' }, cb);

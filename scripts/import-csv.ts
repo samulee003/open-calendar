@@ -1,12 +1,11 @@
 // Import events from a CSV/TSV file into one calendar via the batch endpoint.
 //
-//   node scripts/import-timetree.ts --url http://127.0.0.1:8787 --email me@x.tw \
+//   node scripts/import-csv.ts --url http://127.0.0.1:8787 --email me@x.tw \
 //        --password secret --calendar <calendar_id 或名稱> --file lessons.csv [--dry-run]
 //
 // Parsing lives in src/import-lib.ts (unit-tested by scripts/test-import.ts).
 // Header aliases are matched tolerantly because export headers differ by locale;
-// nothing here has been verified against a live TimeTree export file. If a real
-// export does not map, the tool prints the header row and stops instead of guessing.
+// if a CSV export does not map, the tool prints the header row and stops instead of guessing.
 
 import { readFile } from 'node:fs/promises';
 import { parseCsv, describeHeader } from '../src/import-lib.ts';
@@ -19,7 +18,7 @@ const flag = (name: string) => process.argv.includes(`--${name}`);
 
 const base = arg('url') ?? 'http://127.0.0.1:8787';
 const file = arg('file');
-const usage = '用法: node scripts/import-timetree.ts --url URL --email E --password P --calendar ID或名稱 --file data.csv [--dry-run | --headers]';
+const usage = '用法: node scripts/import-csv.ts --url URL --email E --password P --calendar ID或名稱 --file data.csv [--dry-run | --headers]';
 
 if (!file || !arg('email') || !arg('password') || !arg('calendar')) {
   console.log(usage);

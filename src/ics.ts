@@ -180,7 +180,7 @@ export function icsForCalendar(name: string, events: IcsRow[], overrides: IcsOve
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//shared-calendar//0.1//EN',
+    'PRODID:-//open-calendar//0.1//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${esc(name)}`,
@@ -205,7 +205,7 @@ export function icsForCalendar(name: string, events: IcsRow[], overrides: IcsOve
   for (const e of events) {
     const allDay = Number(e.all_day) === 1;
     const zone = isValidZone(e.tz) ? String(e.tz) : 'UTC';
-    const uid = `${e.id}@shared-calendar`;
+    const uid = `${e.id}@open-calendar`;
     lines.push('BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${stampUTC(Number(e.created_at))}`);
     lines.push(...dtLines(Number(e.start_at), Number(e.end_at), allDay, zone));
     lines.push(...common(e));
@@ -239,7 +239,7 @@ export function icsForCalendar(name: string, events: IcsRow[], overrides: IcsOve
       'BEGIN:VEVENT',
       // Exceptions share the master's UID: RECURRENCE-ID is what pairs them to
       // the series, and a distinct UID made strict clients show both copies.
-      `UID:${master.id}@shared-calendar`,
+      `UID:${master.id}@open-calendar`,
       // The parameter belongs before the colon: RECURRENCE-ID;TZID=…:<value>
       allDay ? `RECURRENCE-ID;VALUE=DATE:${rid}` : `RECURRENCE-ID;TZID=${zone}:${rid}`,
       `DTSTAMP:${stampUTC(Number(master.created_at))}`,

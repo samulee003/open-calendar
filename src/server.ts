@@ -198,7 +198,7 @@ const DATA = process.env.DATA_DIR ?? join(HERE, '..', 'data');
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
   const store = freshStore(DATA);
   makeServer(store).listen(PORT, '127.0.0.1', () => {
-    console.log(`shared-calendar listening on http://127.0.0.1:${PORT}  (data: ${DATA})`);
+    console.log(`open-calendar listening on http://127.0.0.1:${PORT}  (data: ${DATA})`);
   });
 }
 

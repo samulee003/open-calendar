@@ -3,7 +3,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-export const CONFIG_PATH = join(homedir(), '.shared-calendar-agent.json');
+export const CONFIG_PATH = join(homedir(), '.open-calendar-agent.json');
+const LEGACY_CONFIG_PATH = join(homedir(), '.shared-calendar-agent.json');
 
 export type ClientConfig = { base: string; token?: string; calendar?: string; tz?: string };
 
@@ -20,7 +21,9 @@ export function loadConfig(overrides: Partial<ClientConfig> = {}): ClientConfig 
 }
 
 function readFileConfig(): Partial<ClientConfig> {
-  try { return JSON.parse(readFileSync(CONFIG_PATH, 'utf8')); } catch { return {}; }
+  try { return JSON.parse(readFileSync(CONFIG_PATH, 'utf8')); } catch {
+    try { return JSON.parse(readFileSync(LEGACY_CONFIG_PATH, 'utf8')); } catch { return {}; }
+  }
 }
 
 export function saveConfig(patch: Partial<ClientConfig>): ClientConfig {

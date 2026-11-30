@@ -1,13 +1,12 @@
-# shared-calendar
+# open-calendar
 
-**一個自己架、自己擁有資料的家庭共享日曆 —— 人用起來像 TimeTree,AI agent 也能和人一樣可靠地操作它。**
+**一個自己架、自己擁有資料的家庭共享日曆 —— 家人像共用行事曆一樣直覺操作,AI agent 也能和人一樣可靠地管理行程。**
 
-家人看同一份行程、在行程下留言按讚;同一份日曆,你的 AI 助理(例如 Qoder 這類支援 MCP 的 agent)
+家人看同一份行程、在行程下留言按讚;同一份日曆,你的 AI 助理(支援 MCP 或 CLI 的 agent)
 也能幫你查、排、改、還原。資料就是你機器上的一個 SQLite 檔。
 只要 Node.js 24+,**沒有 `npm install`、沒有 build、沒有資料庫伺服器、沒有第三方執行期相依**。
 
-> 這是 clean-room 實作:功能邊界參考了現有共享日曆產品的公開行為,
-> 程式碼、schema、介面文字都是這裡自己寫的,不含任何第三方產品的原始碼或素材。
+> 這是從零獨立實作的開源專案:所有程式碼、schema 與介面文字均為原創實作,不含任何第三方產品的原始碼或素材。
 
 ## 這個專案真正要解決什麼
 
@@ -47,7 +46,7 @@
 
 ```bash
 node src/server.ts
-# → shared-calendar listening on http://127.0.0.1:8787  (data: .../data)
+# → open-calendar listening on http://127.0.0.1:8787  (data: .../data)
 ```
 
 打開 http://127.0.0.1:8787 註冊第一個帳號,系統會自動建立你的個人日曆與三個標籤(工作／家庭／個人)。
@@ -116,7 +115,7 @@ iPhone 內建日曆、Android 的 DAVx⁵／Calendri 都能收。提醒由手機
 從別的日曆 app 的匯出檔(CSV)搬過來,用 CLI:
 
 ```bash
-node scripts/import-timetree.ts --email me@x.tw --password '...' \
+node scripts/import-csv.ts --email me@x.tw --password '...' \
   --calendar 家庭 --file examples/lessons.csv --dry-run
 ```
 
@@ -124,14 +123,14 @@ node scripts/import-timetree.ts --email me@x.tw --password '...' \
 比對不到時它會**把表頭印出來並停止**,不會亂猜對映。想先看對映結果:
 
 ```bash
-node scripts/import-timetree.ts --file export.csv --headers
+node scripts/import-csv.ts --file export.csv --headers
 ```
 
 支援的日期寫法:`2026-11-05`、`2026/11/5`、`2026年11月5日`、`2026-11-05T14:00`、
 `November 5, 2026`;時間支援 `14:00`、`14:00:00`、`2:00 PM`。
 `05/11/2026` 這種日/月順序不明的寫法**故意拒絕**。
 
-⚠️ 別名表是照常見匯出格式寫的,**尚未用一份真實的 TimeTree 匯出檔驗證過**,第一次用請先 `--dry-run`。
+⚠️ 別名表是照常見匯出格式寫的,不同日曆匯出的表頭可能不同,第一次用請先 `--dry-run` 確認欄位對應。
 
 ## 部署與備份
 
@@ -222,8 +221,8 @@ token 可隨時撤銷(`node src/cli.ts token revoke cal_…`),撤銷後它的下
 | `CAL_CALENDAR` | 預設日曆 id,設了之後大部分工具不必再傳 `calendar_id` |
 | `CAL_TZ` | 預設 IANA 時區,用來解讀「沒寫時區」的時間字串 |
 
-也可以寫進 `~/.shared-calendar-agent.json`(`login` 與 `use <calendar-id>` 會自動維護;
-環境變數優先於檔案,空字串不會蓋掉檔案內容)。
+也可以寫進 `~/.open-calendar-agent.json`(`login` 與 `use <calendar-id>` 會自動維護;
+環境變數優先於檔案,空字串不會蓋掉檔案內容;舊版 `~/.shared-calendar-agent.json` 仍可向後相容讀取)。
 
 Token 有三種 scope:`read`(GET)、`write`(POST/PUT)、`delete`(DELETE)。
 權限不足回 `403 insufficient_scope`,`required` 欄位會告訴你缺哪個 —— **不要重試同一個動作**,
@@ -244,7 +243,7 @@ MCP 設定範例(`command` 必須解析到 **Node 24+**,否則請寫 node 執行
 ```json
 {
   "mcpServers": {
-    "shared-calendar": {
+    "open-calendar": {
       "command": "node",
       "args": ["/absolute/path/to/open-calendar/src/mcp.ts"],
       "env": { "CAL_BASE": "http://127.0.0.1:8787", "CAL_TOKEN": "cal_…", "CAL_CALENDAR": "cal_…" }
@@ -345,7 +344,7 @@ node src/cli.ts memos  |  memo add --title 工人放假 --body "到 11 月底"
 ## 測試
 
 ```bash
-bash scripts/check.sh            # 全部七組(366 條斷言);NODE=... 可指定 node 執行檔
+bash scripts/check.sh            # 全部七組(368 條斷言);NODE=... 可指定 node 執行檔
 node scripts/selftest.ts         # 單跑一組
 ```
 
@@ -357,7 +356,7 @@ node scripts/selftest.ts         # 單跑一組
 | `test-import.ts` | CSV 匯入解析器 | 21 |
 | `test-e2e-import.ts` | 真啟動伺服器 + 真 spawn CLI 匯入範例檔 | 14 |
 | `test-agent.ts` | token 生命週期與 scope、冪等重送、搜尋/詳情、版本衝突、日曆與邀請、33 個工具、CLI 與 MCP 子行程 | 126 |
-| `selftest.ts` | 端對端:鑑權、成員、批次、重複、例外、留言、按讚、ICS 結構、色彩驗證、資安標頭 | 100 |
+| `selftest.ts` | 端對端:鑑權、成員、批次、重複、例外、留言、按讚、ICS 結構、色彩驗證、資安標頭 | 102 |
 
 這些測試**真的啟動伺服器、真的跑子行程**,不是把函式 mock 起來。
 `npm test` / `npm start` 只有 PATH 上的 `node` 是 24+ 時會通,否則請用 `scripts/check.sh`。
@@ -373,7 +372,7 @@ node scripts/selftest.ts         # 單跑一組
 | `src/rrule.ts` `src/tz.ts` | 牆上時間的重複展開 |
 | `src/ics.ts` | iCalendar 輸出(`TZID` + `VTIMEZONE`、EXDATE、override、VALARM) |
 | `src/nlp.ts` | 中文自然語言解析 |
-| `src/import-lib.ts` `scripts/import-timetree.ts` | CSV 對映與匯入 CLI |
+| `src/import-lib.ts` `scripts/import-csv.ts` | CSV 對映與匯入 CLI |
 | `src/holidays.ts` | 澳門假期表 |
 | `src/agent-tools.ts` | **agent 工具的共同實作**(CLI 與 MCP 都只是薄殼) |
 | `src/client.ts` | 零相依 HTTP client + 設定載入 |
@@ -382,6 +381,5 @@ node scripts/selftest.ts         # 單跑一組
 
 ## 授權
 
-AGPL-3.0-only,見 `LICENSE`。選 AGPL 的理由:這是把別人產品做替代品來用的東西,
-如果以後有人拿它去架一個閉源服務複製回市場,這份授權要求他們同樣開放修改。
-自己架、自己用、甚至賣服務都不受影響 —— 只要你能提供源碼。
+AGPL-3.0-only,見 `LICENSE`。任何人自行架設或修改並對外提供服務時,需依授權規定公開對應源碼;
+自用、自架完全免費且不受限制。

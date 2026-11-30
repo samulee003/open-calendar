@@ -43,7 +43,7 @@ ok('label creation returns its own id', Number(label.id) > 0, JSON.stringify(lab
 
 const csv = join(dir, 'lessons.csv');
 copyFileSync('examples/lessons.csv', csv);
-const cli = ['scripts/import-timetree.ts', '--url', base, '--email', 'e2e@x.tw',
+const cli = ['scripts/import-csv.ts', '--url', base, '--email', 'e2e@x.tw',
   '--password', 'password1', '--calendar', 'Family', '--file', csv];
 
 const dry = await run([...cli, '--dry-run']);

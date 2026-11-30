@@ -751,9 +751,10 @@ export const routes = {
         JSON.stringify([...ex].sort()), bumpUpdatedAt(e.updated_at), ctx.params.id);
       return { scope: 'occurrence', day: dayKey(occ, tz) };
     }
+    if (scope !== 'future') throw new HttpError(400, 'bad_scope');
 
-    // future: cut the series at the day before this occurrence, keep this one onward as a new event
-    const until = new Date(occ - DAY).toISOString().replace(/[-:]/g, '').slice(0, 8) + 'T235959Z';
+    // future: cut the series just before this occurrence
+    const until = new Date(occ - 1000).toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
     const oldRule = String(e.rrule).replace(/;UNTIL=[^;]*/g, '');
     ctx.store.run('update events set rrule = ?, updated_at = ? where id = ?', `${oldRule};UNTIL=${until}`, bumpUpdatedAt(e.updated_at), ctx.params.id);
     return { scope: 'future', until };

@@ -2,7 +2,7 @@
 // network: a family calendar must not show week-old CSS or JS because a cache
 // entry went stale. Calendar data (/api, /ics) is never cached at all —
 // showing a stale month would be worse than an offline notice.
-const CACHE = 'shared-calendar-shell-v2';
+const CACHE = 'open-calendar-shell-v2';
 const SHELL = ['/', '/app.js', '/style.css', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
